@@ -1,13 +1,260 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Carrusel de Guitarras Electroacústicas</title>
+  <style>
+    :root{
+      /* Paleta cálida inspirada en maderas y herrajes */
+      --bg:#0f1115;           /* Graphite profundo */
+      --card:#151923;         /* Azul petróleo muy oscuro */
+      --ink:#eaeaea;          /* Marfil */
+      --muted:#a9b1c3;        /* Gris azulado suave */
+      --accent:#d4a373;       /* Latón / bronce */
+      --accent-2:#7c3f2c;     /* Caoba */
+      --ring:#36c2c9;         /* Turquesa sutil para foco */
+      --shadow: 0 10px 25px rgba(0,0,0,.45);
+    }
+
+    *{box-sizing: border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background: radial-gradient(1200px 800px at 10% 0%, #121622, #0b0d12 60%), var(--bg);
+      color:var(--ink);
+      font: 16px/1.4 system-ui, -apple-system, Segoe UI, Roboto, Inter, "Helvetica Neue", Arial, Noto Sans, "Apple Color Emoji", "Segoe UI Emoji";
+      display:grid; place-items:center;
+    }
+
+    /* Contenedor principal */
+    .wrap{
+      width:min(1100px, 92vw);
+      padding: clamp(16px, 3vw, 28px);
+    }
+
+    .header{
+      display:flex; align-items:end; justify-content:space-between; gap:16px; margin-bottom:16px;
+    }
+    .title{
+      font-weight:700; letter-spacing:.4px; margin:0; line-height:1.15;
+      font-size: clamp(22px, 2.5vw, 36px);
+      background: linear-gradient(180deg, var(--ink), #cfd6e4);
+      -webkit-background-clip:text; background-clip:text; color:transparent;
+    }
+    .subtitle{color:var(--muted); font-size:clamp(12px,1.4vw,14px)}
+
+    /* Tarjeta carrusel */
+    .carousel{
+      background: linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.0)), var(--card);
+      border: 1px solid rgba(255,255,255,.06);
+      border-radius: 20px; box-shadow: var(--shadow);
+      padding: clamp(12px, 1.8vw, 18px);
+    }
+
+    .viewport{
+      position:relative; overflow:hidden; border-radius:16px;
+      aspect-ratio: 16 / 9; /* Altura responsiva */
+    }
+
+    .track{
+      display:flex; gap:0; width:100%; height:100%;
+      transition: transform .5s cubic-bezier(.2,.7,.2,1);
+      will-change: transform;
+    }
+
+    .slide{
+      position:relative; min-width:100%; height:100%;
+      display:grid; place-items:center; background:#0c0f15;
+    }
+
+    .slide img{
+      width:100%; height:100%; object-fit:cover; object-position:center;
+      filter: saturate(1.05) contrast(1.05);
+    }
+
+    .badge{
+      position:absolute; left:16px; top:16px; z-index:2;
+      background: linear-gradient(180deg, rgba(212,163,115,.85), rgba(212,163,115,.65));
+      color:#1a120b; padding:6px 10px; border-radius:999px; font-weight:700; font-size:12px;
+      border:1px solid rgba(0,0,0,.15); box-shadow: 0 4px 10px rgba(0,0,0,.25);
+    }
+
+    .caption{
+      position:absolute; left:0; right:0; bottom:0; padding:18px;
+      background: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.65) 60%);
+      font-size: clamp(14px, 1.6vw, 16px);
+    }
+    .caption h3{margin:0 0 4px; font-size: clamp(16px,2vw,20px)}
+    .caption p{margin:0; color:#d6d9e2}
+
+    /* Controles */
+    .controls{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:14px; }
+
+    .arrows{ display:flex; gap:10px; }
+    .btn{
+      appearance:none; border:none; outline:none; cursor:pointer; user-select:none;
+      background:linear-gradient(180deg, rgba(124,63,44,.22), rgba(124,63,44,.12));
+      border:1px solid rgba(212,163,115,.35);
+      color:var(--ink); padding:10px 14px; border-radius:12px; font-weight:600;
+      box-shadow: 0 6px 16px rgba(0,0,0,.35);
+      transition: transform .12s ease, background .2s ease, border-color .2s ease;
+    }
+    .btn:hover{ transform: translateY(-1px); background:linear-gradient(180deg, rgba(212,163,115,.25), rgba(124,63,44,.14)); border-color: rgba(212,163,115,.5); }
+    .btn:active{ transform: translateY(0); }
+    .btn:focus-visible{ box-shadow: 0 0 0 3px var(--ring); }
+
+    .dots{ display:flex; align-items:center; gap:8px; margin-left:auto; }
+    .dot{ width:10px; height:10px; border-radius:50%; background:rgba(255,255,255,.25); border:1px solid rgba(212,163,115,.45); cursor:pointer; }
+    .dot[aria-current="true"]{ background:var(--accent); box-shadow:0 0 0 4px rgba(212,163,115,.18); }
+
+    /* Footer chip */
+    .legend{ margin-top:10px; color:var(--muted); font-size:13px }
+    .legend strong{ color:var(--accent) }
+
+    @media (max-width: 620px){
+      .caption{padding:14px}
+      .badge{left:12px; top:12px}
+    }
+  </style>
 </head>
 <body>
-    <p>Practicas</p>
-    
+  <main class="wrap" aria-label="Carrusel de guitarras electroacústicas">
+    <header class="header">
+      <h1 class="title">Guitarras Electroacústicas</h1>
+      <p class="subtitle">Explorá modelos populares con un carrusel suave, accesible y responsive.</p>
+    </header>
+
+    <section class="carousel" role="region" aria-roledescription="carrusel" aria-label="Galería destacada">
+      <div class="viewport" id="viewport">
+        <div class="track" id="track">
+          <!-- Reemplazá los src con tus imágenes reales (JPG/WEBP). Se incluyen URLs de muestra. -->
+
+          <article class="slide" aria-roledescription="slide" aria-label="1 de 6">
+            <span class="badge">Novedad</span>
+            <img src="https://images.unsplash.com/photo-1511379938547-c1f69419868d?q=80&w=1920&auto=format&fit=crop" alt="Guitarra electroacústica tipo dreadnought en estudio" loading="lazy" />
+            <div class="caption">
+              <h3>Dreadnought Studio</h3>
+              <p>Proyección balanceada y preamp integrado para escenario.</p>
+            </div>
+          </article>
+
+          <article class="slide" aria-roledescription="slide" aria-label="2 de 6">
+            <img src="https://images.unsplash.com/photo-1483412033650-1015ddeb83d1?q=80&w=1920&auto=format&fit=crop" alt="Detalle de agujero de sonido con roseta" loading="lazy" />
+            <div class="caption">
+              <h3>Roseta Artesanal</h3>
+              <p>Detalles que resaltan en grabaciones acústicas.</p>
+            </div>
+          </article>
+
+          <article class="slide" aria-roledescription="slide" aria-label="3 de 6">
+            <img src="https://images.unsplash.com/photo-1470225620780-dba8ba36b745?q=80&w=1920&auto=format&fit=crop" alt="Guitarra apoyada sobre amplificador" loading="lazy" />
+            <div class="caption">
+              <h3>Stage Cutaway</h3>
+              <p>Acceso cómodo a trastes agudos y tono brillante.</p>
+            </div>
+          </article>
+
+          <article class="slide" aria-roledescription="slide" aria-label="4 de 6">
+            <img src="https://images.unsplash.com/photo-1483412033650-1015ddeb83d1?q=80&w=1920&auto=format&fit=crop" alt="Cuerpo de guitarra de caoba" loading="lazy" />
+            <div class="caption">
+              <h3>Caoba Vintage</h3>
+              <p>Medios cálidos, ideales para fingerstyle.</p>
+            </div>
+          </article>
+
+          <article class="slide" aria-roledescription="slide" aria-label="5 de 6">
+            <img src="https://images.unsplash.com/photo-1525200450354-5d583c13ae12?q=80&w=1920&auto=format&fit=crop" alt="Guitarra con micrófono de condensador frente" loading="lazy" />
+            <div class="caption">
+              <h3>Studio Blend</h3>
+              <p>Combina piezo y micrófono para un tono natural.</p>
+            </div>
+          </article>
+
+          <article class="slide" aria-roledescription="slide" aria-label="6 de 6">
+            <img src="https://images.unsplash.com/photo-1470225620780-dba8ba36b745?q=80&w=1920&auto=format&fit=crop" alt="Detalle del puente y cuerdas" loading="lazy" />
+            <div class="caption">
+              <h3>Puente Preciso</h3>
+              <p>Estabilidad de afinación y sustain extendido.</p>
+            </div>
+          </article>
+
+        </div>
+      </div>
+
+      <div class="controls" aria-label="controles del carrusel">
+        <div class="arrows">
+          <button class="btn" id="prev" aria-label="Anterior" title="Anterior">⟵</button>
+          <button class="btn" id="next" aria-label="Siguiente" title="Siguiente">⟶</button>
+        </div>
+        <div class="dots" id="dots" aria-label="paginación" role="tablist"></div>
+      </div>
+
+      <p class="legend">Paleta: <strong>Graphite</strong> · <strong>Bronce</strong> · <strong>Caoba</strong> · <strong>Marfil</strong> · acento <strong>Turquesa</strong> para foco.</p>
+    </section>
+  </main>
+
+  <script>
+    (function(){
+      const viewport = document.getElementById('viewport');
+      const track = document.getElementById('track');
+      const slides = Array.from(track.children);
+      const prev = document.getElementById('prev');
+      const next = document.getElementById('next');
+      const dots = document.getElementById('dots');
+      let index = 0;
+      let autoplay;
+
+      // Crear dots accesibles
+      slides.forEach((_, i)=>{
+        const b = document.createElement('button');
+        b.className='dot';
+        b.setAttribute('role','tab');
+        b.setAttribute('aria-label',`Ir al slide ${i+1}`);
+        b.addEventListener('click', ()=> goTo(i));
+        dots.appendChild(b);
+      });
+
+      function update(){
+        track.style.transform = `translateX(-${index*100}%)`;
+        slides.forEach((s, i)=> s.setAttribute('aria-hidden', i===index? 'false':'true'));
+        dots.querySelectorAll('.dot').forEach((d, i)=> d.setAttribute('aria-current', i===index? 'true':'false'));
+      }
+
+      function goTo(i){ index = (i+slides.length)%slides.length; update(); resetAutoplay(); }
+      function nextFn(){ goTo(index+1); }
+      function prevFn(){ goTo(index-1); }
+
+      prev.addEventListener('click', prevFn);
+      next.addEventListener('click', nextFn);
+
+      // Keyboard navigation
+      viewport.tabIndex = 0;
+      viewport.addEventListener('keydown', (e)=>{
+        if(e.key==='ArrowRight') nextFn();
+        else if(e.key==='ArrowLeft') prevFn();
+      });
+
+      // Drag / swipe básico
+      let startX=0, dx=0, dragging=false;
+      viewport.addEventListener('pointerdown', (e)=>{ dragging=true; startX=e.clientX; viewport.setPointerCapture(e.pointerId); });
+      viewport.addEventListener('pointermove', (e)=>{ if(!dragging) return; dx = e.clientX - startX; track.style.transform = `translateX(calc(-${index*100}% + ${dx}px))`; });
+      viewport.addEventListener('pointerup', ()=>{ if(!dragging) return; dragging=false; if(Math.abs(dx)>50){ if(dx<0) nextFn(); else prevFn(); } else update(); dx=0; });
+
+      // Autoplay con pausa al interactuar
+      function startAutoplay(){ autoplay = setInterval(nextFn, 5000); }
+      function stopAutoplay(){ clearInterval(autoplay); }
+      function resetAutoplay(){ stopAutoplay(); startAutoplay(); }
+
+      viewport.addEventListener('mouseenter', stopAutoplay);
+      viewport.addEventListener('mouseleave', startAutoplay);
+
+      // Init
+      goTo(0);
+      startAutoplay();
+      window.addEventListener('visibilitychange', ()=> document.hidden ? stopAutoplay() : startAutoplay());
+      window.addEventListener('resize', update);
+    })();
+  </script>
 </body>
 </html>
